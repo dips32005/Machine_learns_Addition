@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Learns Addition</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 50px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    input, button {
+      padding: 10px;
+      margin: 6px;
+      font-size: 16px;
+    }
+    button {
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Teach a Machine to Add</h1>
+  <p>The model learns from example pairs and their sums.</p>
+
+  <h3>Training examples</h3>
+  <p>
+    (1, 2) → 3 &nbsp;&nbsp;
+    (2, 4) → 6 &nbsp;&nbsp;
+    (3, 5) → 8 &nbsp;&nbsp;
+    (5, 7) → 12 &nbsp;&nbsp;
+    (10, 4) → 14
+  </p>
+
+  <button onclick="trainModel()">Train the Model</button>
+
+  <h3>Test the model</h3>
+  <input type="number" id="num1" placeholder="First number">
+  <input type="number" id="num2" placeholder="Second number">
+  <button onclick="predict()">Predict Sum</button>
+
+  <div id="result"></div>
+
+  <script>
+    // Training data: inputs and their known outputs
+    const trainingInputs = [
+      [1, 2],
+      [2, 4],
+      [3, 5],
+      [5, 7],
+      [10, 4],
+      [8, 6],
+      [12, 3],
+      [7, 9]
+    ];
+
+    const trainingOutputs = [
+      3, 6, 8, 12, 14, 14, 15, 16
+    ];
+
+    // Model parameters
+    let w1 = Math.random();
+    let w2 = Math.random();
+    let bias = Math.random();
+    let trained = false;
+
+    // Linear regression learned using gradient descent
+    function trainModel() {
+      const learningRate = 0.01;
+      const epochs = 5000;
+
+      for (let epoch = 0; epoch < epochs; epoch++) {
+        let dw1 = 0;
+        let dw2 = 0;
+        let db = 0;
+
+        for (let i = 0; i < trainingInputs.length; i++) {
+          const x1 = trainingInputs[i][0];
+          const x2 = trainingInputs[i][1];
+          const y = trainingOutputs[i];
+
+          const prediction = w1 * x1 + w2 * x2 + bias;
+          const error = prediction - y;
+
+          dw1 += error * x1;
+          dw2 += error * x2;
+          db += error;
+        }
+
+        const n = trainingInputs.length;
+
+        w1 -= learningRate * (2 / n) * dw1;
+        w2 -= learningRate * (2 / n) * dw2;
+        bias -= learningRate * (2 / n) * db;
+      }
+
+      trained = true;
+
+      document.getElementById("result").innerText =
+        "Model trained successfully! Try a new pair of numbers.";
+    }
+
+    function predict() {
+      if (!trained) {
+        document.getElementById("result").innerText =
+          "Train the model first.";
+        return;
+      }
+
+      const x1 = Number(document.getElementById("num1").value);
+      const x2 = Number(document.getElementById("num2").value);
+
+      if (isNaN(x1) || isNaN(x2)) {
+        document.getElementById("result").innerText =
+          "Please enter both numbers.";
+        return;
+      }
+
+      const prediction = w1 * x1 + w2 * x2 + bias;
+
+      document.getElementById("result").innerText =
+        `Predicted sum: ${Math.round(prediction)}`;
+    }
+  </script>
+
+</body>
+</html>
